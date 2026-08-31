@@ -1,0 +1,106 @@
+{% extends "@Admin/layouts/admin.twig" %}
+
+{% set _page = 'admin.plugins' %}
+
+{% block content %}
+
+<div class="max-w-6xl mx-auto">
+
+    <h1 class="text-xl font-semibold mb-6">Plugins</h1>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        {% for plugin in plugins %}
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+
+            {# TOP #}
+            <div>
+
+                <div class="flex items-start justify-between mb-2">
+
+                    <div class="font-semibold text-base flex items-center gap-2">
+                        {{ plugin.name }}
+
+                        {% if plugin.status == 'broken' %}
+                            <span class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded">
+                                Broken
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if plugin.status == 'ok' %}
+                        <span class="text-xs px-2 py-0.5 rounded
+                            {{ plugin.enabled 
+                                ? 'bg-green-100 text-green-700' 
+                                : 'bg-gray-200 text-gray-600' }}">
+                            {{ plugin.enabled ? 'Active' : 'Inactive' }}
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="text-sm text-gray-500 mb-3">
+                    v{{ plugin.version ?? '—' }}
+                </div>
+
+                {% if plugin.description %}
+                    <p class="text-sm text-gray-600 mb-3 line-clamp-3">
+                        {{ plugin.description }}
+                    </p>
+                {% endif %}
+
+                {% if plugin.issues %}
+                    <ul class="text-xs text-red-500 space-y-1">
+                        {% for issue in plugin.issues %}
+                            <li>• {{ issue }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+            </div>
+
+            {# BOTTOM ACTION #}
+            <div class="mt-4 space-y-2">
+
+                {% if plugin.status == 'ok' %}
+                    <form method="post" action="{{ route('admin.plugins.toggle') }}">
+                    	{{ csrf_field() }}
+                        <input type="hidden" name="folder" value="{{ plugin._folder }}">
+                        <input type="hidden" name="enabled" value="{{ plugin.enabled ? 0 : 1 }}">
+
+                        <button class="w-full text-sm px-3 py-2 rounded-lg font-medium
+                            {{ plugin.enabled 
+                                ? 'bg-green-600 hover:bg-green-700 text-white' 
+                                : 'bg-gray-800 hover:bg-black text-white' }}">
+
+                            {{ plugin.enabled ? 'Disable Plugin' : 'Enable Plugin' }}
+
+                        </button>
+                    </form>
+                    
+			{% if plugin.settings_schema %}
+				<a href="{{ route('admin.plugins.settings', { plugin: plugin.slug }) }}"
+				   class="block w-full text-center text-sm px-3 py-2 rounded-lg font-medium
+					  bg-blue-600 hover:bg-blue-700 text-white transition">
+				    Settings
+				</a>
+			{% endif %}                    
+                    
+                {% else %}
+                    <div class="text-xs text-gray-400 text-center py-2">
+                        Fix plugin manually
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

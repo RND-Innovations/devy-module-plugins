@@ -1,0 +1,44 @@
+{% extends "@Admin/layouts/admin.twig" %}
+
+{% set _page = 'admin.plugins.settings' %}
+
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+
+	{# HEADER #}
+	{% embed "@Admin/components/page-header.twig" with {
+	    title: "Plugin Settings",
+	    subtitle: plugin,
+	    back: route('admin.plugins')
+	} %}
+	    {% block actions %}
+		<button
+		    type="submit"
+		    form="pluginSettingsForm"
+		    class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow">
+		    {{ icon('save', 'w-4 h-4')|raw }} Save
+		</button>
+	    {% endblock %}
+	{% endembed %}
+
+
+	<form
+	    id="pluginSettingsForm"
+	    method="post"
+	    action="{{ routes.save }}"
+	>
+
+	    {{ csrf_field() }}
+
+	    {% include "@Admin/components/schema-form.twig" with {
+		schema: schema,
+		values: settings,
+		root: "settings",
+		themes: themes|default({})
+	    } %}
+
+	</form>
+</div>
+
+{% endblock %}
